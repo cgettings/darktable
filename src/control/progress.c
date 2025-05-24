@@ -113,14 +113,14 @@ static void global_progress_start(dt_control_t *control, dt_progress_t *progress
         control->progress_system.taskbarlist = taskbarlist;
   }
 
-  if(control->progress_system.taskbarlist)
-  {
-    HWND hwnd = GDK_WINDOW_HWND(gtk_widget_get_window(dt_ui_main_window(darktable.gui->ui)));
-    if(ITaskbarList3_SetProgressState(control->progress_system.taskbarlist, hwnd, TBPF_NORMAL) != S_OK)
-      dt_print(DT_DEBUG_ALWAYS, "[progress_create] SetProgressState failed");
-    if(ITaskbarList3_SetProgressValue(control->progress_system.taskbarlist, hwnd, control->progress_system.global_progress * 100, 100) != S_OK)
-      dt_print(DT_DEBUG_ALWAYS, "[progress_create] SetProgressValue failed");
-  }
+  // if(control->progress_system.taskbarlist)
+  // {
+  //   HWND hwnd = GDK_WINDOW_HWND(gtk_widget_get_window(dt_ui_main_window(darktable.gui->ui)));
+  //   if(ITaskbarList3_SetProgressState(control->progress_system.taskbarlist, hwnd, TBPF_NORMAL) != S_OK)
+  //     dt_print(DT_DEBUG_ALWAYS, "[progress_create] SetProgressState failed");
+  //   if(ITaskbarList3_SetProgressValue(control->progress_system.taskbarlist, hwnd, control->progress_system.global_progress * 100, 100) != S_OK)
+  //     dt_print(DT_DEBUG_ALWAYS, "[progress_create] SetProgressValue failed");
+  // }
 
 #endif
 }
@@ -162,14 +162,14 @@ static void global_progress_set(dt_control_t *control, dt_progress_t *progress, 
 
 #endif // HAVE_UNITY
 
-#else // _WIN32
+// #else // _WIN32
 
-  if(control->progress_system.taskbarlist)
-  {
-    HWND hwnd = GDK_WINDOW_HWND(gtk_widget_get_window(dt_ui_main_window(darktable.gui->ui)));
-    if(ITaskbarList3_SetProgressValue(control->progress_system.taskbarlist, hwnd, control->progress_system.global_progress * 100, 100) != S_OK)
-      dt_print(DT_DEBUG_ALWAYS, "[progress_create] SetProgressValue failed");
-  }
+//   if(control->progress_system.taskbarlist)
+//   {
+//     HWND hwnd = GDK_WINDOW_HWND(gtk_widget_get_window(dt_ui_main_window(darktable.gui->ui)));
+//     if(ITaskbarList3_SetProgressValue(control->progress_system.taskbarlist, hwnd, control->progress_system.global_progress * 100, 100) != S_OK)
+//       dt_print(DT_DEBUG_ALWAYS, "[progress_create] SetProgressValue failed");
+//   }
 
 #endif
 }
@@ -227,23 +227,23 @@ static void global_progress_end(dt_control_t *control, dt_progress_t *progress)
 
 #endif // HAVE_UNITY
 
-#else // _WIN32
+// #else // _WIN32
 
-  if(control->progress_system.taskbarlist)
-  {
-    HWND hwnd = GDK_WINDOW_HWND(gtk_widget_get_window(dt_ui_main_window(darktable.gui->ui)));
-    if(control->progress_system.n_progress_bar == 0)
-    {
-      if(ITaskbarList3_SetProgressState(control->progress_system.taskbarlist, hwnd, TBPF_NOPROGRESS) != S_OK)
-        dt_print(DT_DEBUG_ALWAYS, "[progress_create] SetProgressState failed");
-    }
-    else
-    {
-      if(ITaskbarList3_SetProgressValue(control->progress_system.taskbarlist, hwnd,
-                                        control->progress_system.global_progress * 100, 100) != S_OK)
-        dt_print(DT_DEBUG_ALWAYS, "[progress_create] SetProgressValue failed");
-    }
-  }
+//   if(control->progress_system.taskbarlist)
+//   {
+//     HWND hwnd = GDK_WINDOW_HWND(gtk_widget_get_window(dt_ui_main_window(darktable.gui->ui)));
+//     if(control->progress_system.n_progress_bar == 0)
+//     {
+//       if(ITaskbarList3_SetProgressState(control->progress_system.taskbarlist, hwnd, TBPF_NOPROGRESS) != S_OK)
+//         dt_print(DT_DEBUG_ALWAYS, "[progress_create] SetProgressState failed");
+//     }
+//     else
+//     {
+//       if(ITaskbarList3_SetProgressValue(control->progress_system.taskbarlist, hwnd,
+//                                         control->progress_system.global_progress * 100, 100) != S_OK)
+//         dt_print(DT_DEBUG_ALWAYS, "[progress_create] SetProgressValue failed");
+//     }
+//   }
 
 #endif
 }
