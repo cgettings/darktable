@@ -105,7 +105,7 @@ static void global_progress_start(dt_control_t *control, dt_progress_t *progress
 #else // _WIN32
 
   // we can't init this in dt_control_progress_init as it's run too early :/
-  if(!control->progress_system.taskbarlist)
+  if(!control->progress_system.taskbarlist && darktable.gui)
   {
     void *taskbarlist;
     if(CoCreateInstance(&CLSID_TaskbarList, NULL, CLSCTX_INPROC_SERVER, &IID_ITaskbarList3, (void **)&taskbarlist) == S_OK)
@@ -300,7 +300,7 @@ dt_progress_t *dt_control_progress_create(dt_control_t *control, gboolean has_pr
 {
   // create the object
   dt_progress_t *progress = calloc(1, sizeof(dt_progress_t));
-  dt_pthread_mutex_init(&(progress->mutex), NULL);
+  dt_pthread_mutex_init(&progress->mutex, NULL);
 
   // fill it with values
   progress->message = g_strdup(message);
