@@ -504,9 +504,9 @@ void dt_cleanup();
   and their arguments evaluated, if flags in thread match what is requested.
 */
 #define dt_debug_if(thread, func, ...)                            \
-  do{ if( ( (~DT_DEBUG_RESTRICT & (thread)) == DT_DEBUG_ALWAYS    \
-          || ~DT_DEBUG_RESTRICT & (thread) &  darktable.unmuted ) \
-         && !(DT_DEBUG_RESTRICT & (thread) & ~darktable.unmuted)) \
+  do{ if( ( (~(uint32_t)DT_DEBUG_RESTRICT & (uint32_t)(thread)) == (uint32_t)DT_DEBUG_ALWAYS    \
+          || (~(uint32_t)DT_DEBUG_RESTRICT & (uint32_t)(thread) & (uint32_t)darktable.unmuted) ) \
+         && !((uint32_t)DT_DEBUG_RESTRICT & (uint32_t)(thread) & ~(uint32_t)darktable.unmuted)) \
         func(__VA_ARGS__); } while(0)
 
 #define dt_print(thread, ...) dt_debug_if(thread, dt_print_ext, __VA_ARGS__)

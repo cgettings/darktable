@@ -357,15 +357,14 @@ void dt_cache_release_with_caller(dt_cache_t *cache,
 {
 #if((__has_feature(address_sanitizer) || defined(__SANITIZE_ADDRESS__)) && 1)
   // yes, this is *HIGHLY* unportable and is accessing implementation details.
+# if defined(HAVE_THREAD_RWLOCK_ARCH_T_READERS) || defined(HAVE_THREAD_RWLOCK_ARCH_T_NR_READERS)
 #ifdef _DEBUG
 
 # if defined(HAVE_THREAD_RWLOCK_ARCH_T_READERS)
   if(entry->lock.lock.__data.__readers <= 1)
 # elif defined(HAVE_THREAD_RWLOCK_ARCH_T_NR_READERS)
   if(entry->lock.lock.__data.__nr_readers <= 1)
-# else /* HAVE_THREAD_RWLOCK_ARCH_T_(NR_)READERS */
-#  error "No valid reader member"
-# endif /* HAVE_THREAD_RWLOCK_ARCH_T_(NR_)READERS */
+# endif
 
 #else /* _DEBUG */
 
@@ -373,9 +372,7 @@ void dt_cache_release_with_caller(dt_cache_t *cache,
   if(entry->lock.__data.__readers <= 1)
 # elif defined(HAVE_THREAD_RWLOCK_ARCH_T_NR_READERS)
   if(entry->lock.__data.__nr_readers <= 1)
-# else /* HAVE_THREAD_RWLOCK_ARCH_T_(NR_)READERS */
-#  error "No valid reader member"
-# endif /* HAVE_THREAD_RWLOCK_ARCH_T_(NR_)READERS */
+# endif
 
 #endif /* _DEBUG */
   {
@@ -383,6 +380,7 @@ void dt_cache_release_with_caller(dt_cache_t *cache,
     assert(entry->data_size);
     ASAN_POISON_MEMORY_REGION(entry->data, entry->data_size);
   }
+# endif /* HAVE_THREAD_RWLOCK_ARCH_T_(NR_)READERS */
 #endif
 
   dt_pthread_rwlock_unlock(&entry->lock);
