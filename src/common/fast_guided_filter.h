@@ -99,11 +99,14 @@ static inline void interpolate_bilinear(const float *const restrict in,
                                         const size_t height_out,
                                         const size_t ch)
 {
+  if(width_in == 0 || height_in == 0 || width_out == 0 || height_out == 0 || ch == 0)
+    return;
+
   // Fast vectorized bilinear interpolation on ch channels
   DT_OMP_FOR(collapse(2))
-  for(size_t i = 0; i < height_out; i++)
+  for(int i = 0; i < (int)height_out; i++)
   {
-    for(size_t j = 0; j < width_out; j++)
+    for(int j = 0; j < (int)width_out; j++)
     {
       // Relative coordinates of the pixel in output space
       const float x_out = (float)j /(float)width_out;
@@ -139,7 +142,7 @@ static inline void interpolate_bilinear(const float *const restrict in,
       const float Dx_prev = 1.f - Dx_next; // because next - prev = 1
 
       // Interpolate over ch layers
-      float *const pixel_out = (float *)out + (i * width_out + j) * ch;
+      float *const pixel_out = (float *)out + (((size_t)i * width_out) + j) * ch;
 
 //#pragma unroll //LLVM warns it can't unroll -- presumably because 'ch' is not a constant
       for(size_t c = 0; c < ch; c++)

@@ -485,7 +485,8 @@ void commit_params(dt_iop_module_t *self, dt_iop_params_t *p1, dt_dev_pixelpipe_
   if(pipe->type & DT_DEV_PIXELPIPE_PREVIEW)
     piece->request_histogram |= DT_REQUEST_ON;
   else
-    piece->request_histogram &= ~DT_REQUEST_ON;
+    piece->request_histogram = (dt_dev_request_flags_t)((uint32_t)piece->request_histogram
+                                                        & ~(uint32_t)DT_REQUEST_ON);
 
   piece->request_histogram |= DT_REQUEST_ONLY_IN_GUI;
 
@@ -496,9 +497,12 @@ void commit_params(dt_iop_module_t *self, dt_iop_params_t *p1, dt_dev_pixelpipe_
     d->mode = LEVELS_MODE_AUTOMATIC;
 
     piece->request_histogram |= DT_REQUEST_ON;
-    self->request_histogram &= ~DT_REQUEST_ON;
+    self->request_histogram = (dt_dev_request_flags_t)((uint32_t)self->request_histogram
+                                                       & ~(uint32_t)DT_REQUEST_ON);
 
-    if(!self->dev->gui_attached) piece->request_histogram &= ~DT_REQUEST_ONLY_IN_GUI;
+    if(!self->dev->gui_attached)
+      piece->request_histogram = (dt_dev_request_flags_t)((uint32_t)piece->request_histogram
+                                                          & ~(uint32_t)DT_REQUEST_ONLY_IN_GUI);
 
     piece->histogram_params.bins_count = 16384;
 

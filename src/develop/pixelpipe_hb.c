@@ -1147,7 +1147,9 @@ static void _collect_histogram_on_CPU(dt_dev_pixelpipe_t *pipe,
   {
     _histogram_collect(piece, input, roi_in, &piece->histogram, piece->histogram_max);
     *pixelpipe_flow |= (PIXELPIPE_FLOW_HISTOGRAM_ON_CPU);
-    *pixelpipe_flow &= ~(PIXELPIPE_FLOW_HISTOGRAM_NONE | PIXELPIPE_FLOW_HISTOGRAM_ON_GPU);
+    *pixelpipe_flow = (dt_pixelpipe_flow_t)((uint32_t)(*pixelpipe_flow)
+                                            & ~((uint32_t)PIXELPIPE_FLOW_HISTOGRAM_NONE
+                                                | (uint32_t)PIXELPIPE_FLOW_HISTOGRAM_ON_GPU));
 
     if(piece->histogram
        && (module->request_histogram & DT_REQUEST_ON)
@@ -1363,7 +1365,8 @@ static gboolean _pixelpipe_process_on_CPU(dt_dev_pixelpipe_t *pipe,
     }
     *pixelpipe_flow |= (PIXELPIPE_FLOW_PROCESSED_ON_CPU
                         | PIXELPIPE_FLOW_PROCESSED_WITH_TILING);
-    *pixelpipe_flow &= ~(PIXELPIPE_FLOW_PROCESSED_ON_GPU);
+    *pixelpipe_flow = (dt_pixelpipe_flow_t)((uint32_t)(*pixelpipe_flow)
+                                            & ~(uint32_t)PIXELPIPE_FLOW_PROCESSED_ON_GPU);
   }
   else
   {
@@ -1387,7 +1390,7 @@ static gboolean _pixelpipe_process_on_CPU(dt_dev_pixelpipe_t *pipe,
       {
         dt_times_t start;
         dt_times_t end;
-        const int old_muted = darktable.unmuted;
+        const uint32_t old_muted = darktable.unmuted;
         darktable.unmuted = 0;
         const gboolean full = pipe->type & DT_DEV_PIXELPIPE_FULL;
         const int counter = full ? 100 : 50;
@@ -1429,8 +1432,9 @@ static gboolean _pixelpipe_process_on_CPU(dt_dev_pixelpipe_t *pipe,
     }
 
     *pixelpipe_flow |= (PIXELPIPE_FLOW_PROCESSED_ON_CPU);
-    *pixelpipe_flow &= ~(PIXELPIPE_FLOW_PROCESSED_ON_GPU
-                         | PIXELPIPE_FLOW_PROCESSED_WITH_TILING);
+  *pixelpipe_flow = (dt_pixelpipe_flow_t)((uint32_t)(*pixelpipe_flow)
+                      & ~((uint32_t)PIXELPIPE_FLOW_PROCESSED_ON_GPU
+                        | (uint32_t)PIXELPIPE_FLOW_PROCESSED_WITH_TILING));
   }
 
   if(_module_pipe_stop(pipe, input))
@@ -1510,7 +1514,8 @@ static gboolean _pixelpipe_process_on_CPU(dt_dev_pixelpipe_t *pipe,
   /* process blending on CPU */
   dt_develop_blend_process(module, piece, input, *output, roi_in, roi_out);
   *pixelpipe_flow |= (PIXELPIPE_FLOW_BLENDED_ON_CPU);
-  *pixelpipe_flow &= ~(PIXELPIPE_FLOW_BLENDED_ON_GPU);
+  *pixelpipe_flow = (dt_pixelpipe_flow_t)((uint32_t)(*pixelpipe_flow)
+                                          & ~(uint32_t)PIXELPIPE_FLOW_BLENDED_ON_GPU);
 
   return dt_pipe_shutdown(pipe);
 }
@@ -1568,7 +1573,8 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
     pipe->type |= DT_DEV_PIXELPIPE_FAST;
   }
   else
-    pipe->type &= ~DT_DEV_PIXELPIPE_FAST;
+    pipe->type = (dt_dev_pixelpipe_type_t)((uint32_t)pipe->type
+                                           & ~(uint32_t)DT_DEV_PIXELPIPE_FAST);
 
   if(old_pipetype != pipe->type)
   {
@@ -2075,8 +2081,9 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
                                 &roi_in, &piece->histogram,
                                 piece->histogram_max, *output, outbufsize);
           pixelpipe_flow |= (PIXELPIPE_FLOW_HISTOGRAM_ON_GPU);
-          pixelpipe_flow &= ~(PIXELPIPE_FLOW_HISTOGRAM_NONE
-                              | PIXELPIPE_FLOW_HISTOGRAM_ON_CPU);
+            pixelpipe_flow = (dt_pixelpipe_flow_t)((uint32_t)pixelpipe_flow
+                               & ~((uint32_t)PIXELPIPE_FLOW_HISTOGRAM_NONE
+                                 | (uint32_t)PIXELPIPE_FLOW_HISTOGRAM_ON_CPU));
 
           if(piece->histogram
              && (module->request_histogram & DT_REQUEST_ON)
@@ -2125,7 +2132,7 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
             {
               dt_times_t bench;
               dt_times_t end;
-              const int old_muted = darktable.unmuted;
+              const uint32_t old_muted = darktable.unmuted;
               darktable.unmuted = 0;
               const gboolean full = pipe->type & DT_DEV_PIXELPIPE_FULL;
               const float mpix = (roi_out->width * roi_out->height) / 1.0e6;
@@ -2247,8 +2254,9 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
           }
 
           pixelpipe_flow |= (PIXELPIPE_FLOW_PROCESSED_ON_GPU);
-          pixelpipe_flow &= ~(PIXELPIPE_FLOW_PROCESSED_ON_CPU
-                              | PIXELPIPE_FLOW_PROCESSED_WITH_TILING);
+      pixelpipe_flow = (dt_pixelpipe_flow_t)((uint32_t)pixelpipe_flow
+                         & ~((uint32_t)PIXELPIPE_FLOW_PROCESSED_ON_CPU
+                           | (uint32_t)PIXELPIPE_FLOW_PROCESSED_WITH_TILING));
 
           // and save the output colorspace
           pipe->dsc.cst = module->output_colorspace(module, pipe, piece);
@@ -2333,7 +2341,8 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
           success_opencl = dt_develop_blend_process_cl(module, piece, cl_mem_input,
                                                        *cl_mem_output, &roi_in, roi_out);
           pixelpipe_flow |= (PIXELPIPE_FLOW_BLENDED_ON_GPU);
-          pixelpipe_flow &= ~(PIXELPIPE_FLOW_BLENDED_ON_CPU);
+          pixelpipe_flow = (dt_pixelpipe_flow_t)((uint32_t)pixelpipe_flow
+                                                 & ~(uint32_t)PIXELPIPE_FLOW_BLENDED_ON_CPU);
         }
 
         /* synchronization point for opencl pipe */
@@ -2463,7 +2472,8 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
 
           pixelpipe_flow |= (PIXELPIPE_FLOW_PROCESSED_ON_GPU
                              | PIXELPIPE_FLOW_PROCESSED_WITH_TILING);
-          pixelpipe_flow &= ~(PIXELPIPE_FLOW_PROCESSED_ON_CPU);
+          pixelpipe_flow = (dt_pixelpipe_flow_t)((uint32_t)pixelpipe_flow
+                                                 & ~(uint32_t)PIXELPIPE_FLOW_PROCESSED_ON_CPU);
 
           // and save the output colorspace
           pipe->dsc.cst = module->output_colorspace(module, pipe, piece);
@@ -2535,7 +2545,8 @@ static gboolean _dev_pixelpipe_process_rec(dt_dev_pixelpipe_t *pipe,
         {
           dt_develop_blend_process(module, piece, input, *output, &roi_in, roi_out);
           pixelpipe_flow |= (PIXELPIPE_FLOW_BLENDED_ON_CPU);
-          pixelpipe_flow &= ~(PIXELPIPE_FLOW_BLENDED_ON_GPU);
+          pixelpipe_flow = (dt_pixelpipe_flow_t)((uint32_t)pixelpipe_flow
+                                                 & ~(uint32_t)PIXELPIPE_FLOW_BLENDED_ON_GPU);
         }
 
         /* synchronization point for opencl pipe */

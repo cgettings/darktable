@@ -115,9 +115,9 @@ dt_metadata_t *dt_metadata_get_metadata_by_tagname(const char *tagname)
   return NULL;
 }
 
-uint32_t dt_metadata_get_keyid(const char* key)
+int dt_metadata_get_keyid(const char* key)
 {
-  uint32_t result = -1;
+  int result = -1;
 
   if(!key) return -1;
   for(GList *iter = _metadata_list; iter; iter = iter->next)

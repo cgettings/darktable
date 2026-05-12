@@ -117,7 +117,7 @@ void _selection_update_collection(gpointer instance,
   /* remove limit part of local collection */
   dt_collection_set_query_flags(selection->collection,
                                 (dt_collection_get_query_flags(selection->collection)
-                                 & (~(COLLECTION_QUERY_USE_LIMIT))));
+                                 & (~(uint32_t)COLLECTION_QUERY_USE_LIMIT)));
   dt_collection_update(selection->collection);
 }
 

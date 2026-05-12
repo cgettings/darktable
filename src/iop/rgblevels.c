@@ -850,7 +850,8 @@ void commit_params(dt_iop_module_t *self,
   if(pipe->type & DT_DEV_PIXELPIPE_PREVIEW)
     piece->request_histogram |= DT_REQUEST_ON;
   else
-    piece->request_histogram &= ~DT_REQUEST_ON;
+    piece->request_histogram = (dt_dev_request_flags_t)((uint32_t)piece->request_histogram
+                                                        & ~(uint32_t)DT_REQUEST_ON);
 
   piece->request_histogram |= DT_REQUEST_EXPANDED;
 

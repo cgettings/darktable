@@ -1050,10 +1050,10 @@ static gboolean _opencl_device_init(dt_opencl_t *cl,
         if(confentry[pos] == '#')
         {
           confentry[pos] = '\0';
-          for(int l = pos - 1; l >= 0; l--)
+          for(size_t l = pos; l > 0; l--)
           {
-            if(confentry[l] == ' ')
-              confentry[l] = '\0';
+            if(confentry[l - 1] == ' ')
+              confentry[l - 1] = '\0';
             else
               break;
           }

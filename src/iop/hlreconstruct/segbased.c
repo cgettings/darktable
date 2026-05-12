@@ -109,12 +109,13 @@ static inline float _local_std_deviation(const float *p, const int w)
 
 static float _calc_weight(const float *s, const size_t loc, const int w, const float clipval)
 {
+  const int base = (int)loc;
   const float smoothness = fmaxf(0.0f, 1.0f - 10.0f * sqrtf(_local_std_deviation(&s[loc], w)));
   float val = 0.0f;
   for(int y = -1; y < 2; y++)
   {
     for(int x = -1; x < 2; x++)
-      val += s[loc + y*w + x] / 9.0f;
+      val += s[base + y * w + x] / 9.0f;
   }
   const float sval = fmaxf(1.0f, powf(fminf(clipval, val) / clipval, 2.0f));
   return sval * smoothness;
@@ -168,7 +169,7 @@ static void _calc_plane_candidates(const float *plane,
         {
           for(int x = -2; x < 3; x++)
           {
-            const size_t pos = testref + y*seg->width + x;
+            const int pos = (int)testref + y * seg->width + x;
             const gboolean unclipped = plane[pos] < clipval;
             sum += (unclipped) ? plane[pos] * weights[y+2][x+2] : 0.0f;
             pix += (unclipped) ? weights[y+2][x+2] : 0.0f;
@@ -425,22 +426,22 @@ static void _masks_extend_border(float *const mask,
 {
   if(border <= 0) return;
   DT_OMP_FOR()
-  for(size_t row = border; row < height - border; row++)
+  for(int row = border; row < height - border; row++)
   {
-    const size_t idx = row * width;
-    for(size_t i = 0; i < border; i++)
+    const size_t idx = (size_t)row * width;
+    for(int i = 0; i < border; i++)
     {
       mask[idx + i] = mask[idx + border];
       mask[idx + width - i - 1] = mask[idx + width - border -1];
     }
   }
   DT_OMP_FOR()
-  for(size_t col = 0; col < width; col++)
+  for(int col = 0; col < width; col++)
   {
     const float top = mask[border * width + MIN(width - border - 1, MAX(col, border))];
     const float bot = mask[(height - border - 1) * width
                            + MIN(width - border - 1, MAX(col, border))];
-    for(size_t i = 0; i < border; i++)
+    for(int i = 0; i < border; i++)
     {
       mask[col + i * width] = top;
       mask[col + (height - i - 1) * width] = bot;

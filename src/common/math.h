@@ -261,7 +261,7 @@ static inline float scalar_product(const dt_aligned_pixel_t v_1,
   float acc = 0.f;
 
   DT_OMP_SIMD(aligned(v_1, v_2:16) reduction(+:acc))
-  for(size_t c = 0; c < 3; c++)
+  for(int c = 0; c < 3; c++)
     acc += v_1[c] * v_2[c];
 
   return acc;
@@ -275,7 +275,7 @@ static inline void dot_product(const dt_aligned_pixel_t v_in,
 {
   // specialized 3×4 dot products of 4×1 RGB-alpha pixels
   DT_OMP_SIMD(aligned(M:64) aligned(v_in, v_out:16))
-  for(size_t i = 0; i < 3; ++i)
+  for(int i = 0; i < 3; ++i)
     v_out[i] = scalar_product(v_in, M[i]);
 }
 

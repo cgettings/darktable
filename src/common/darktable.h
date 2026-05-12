@@ -354,7 +354,7 @@ typedef struct darktable_t
   dt_codepath_t codepath;
   int32_t num_openmp_threads;
 
-  int32_t unmuted;
+  uint32_t unmuted;
   GList *iop;
   GList *iop_order_list;
   GList *iop_order_rules;
@@ -406,7 +406,7 @@ typedef struct darktable_t
   GList *guides;
   double start_wtime;
   GList *themes;
-  int32_t unmuted_signal_dbg_acts;
+  uint32_t unmuted_signal_dbg_acts;
   gboolean unmuted_signal_dbg[DT_SIGNAL_COUNT];
   gboolean pipe_cache;
   int gui_running;		// atomic, access with g_atomic_int_*()
@@ -730,7 +730,7 @@ static inline dt_hash_t dt_hash(dt_hash_t hash, const void *data, const size_t s
   // Dan Bernstein algo v2 http://www.cse.yorku.ca/~oz/hash.html
   // hash should be inited to DT_INITHASH if first run, or from a previous hash computed with this function.
   for(size_t i = 0; i < size; i++)
-    hash = ((hash << 5) + hash) ^ str[i];
+    hash = (dt_hash_t)((((unsigned __int128)hash << 5) + hash) ^ str[i]);
 
   return hash;
 }

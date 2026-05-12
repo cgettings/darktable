@@ -454,9 +454,8 @@ gboolean distort_transform(dt_iop_module_t *self,
   // nothing to be done if parameters are set to neutral values (no top/left border)
   if(crop_top <= 0.0f && crop_left <= 0.0f) return TRUE;
 
-  float *const pts = DT_IS_ALIGNED(points);
+  float *const pts = points;
 
-  DT_OMP_FOR(if(points_count > 100))
   for(size_t i = 0; i < points_count * 2; i += 2)
   {
     pts[i] -= crop_left;
@@ -479,9 +478,8 @@ gboolean distort_backtransform(dt_iop_module_t *self,
   // nothing to be done if parameters are set to neutral values (no top/left border)
   if(crop_top <= 0.0f && crop_left <= 0.0f) return TRUE;
 
-  float *const pts = DT_IS_ALIGNED(points);
+  float *const pts = points;
 
-  DT_OMP_FOR(if(points_count > 100))
   for(size_t i = 0; i < points_count * 2; i += 2)
   {
     pts[i] += crop_left;

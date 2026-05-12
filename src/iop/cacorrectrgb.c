@@ -199,7 +199,7 @@ static void normalize_manifolds(const float *const restrict blurred_in,
                                 const dt_iop_cacorrectrgb_guide_channel_t guide)
 {
   DT_OMP_FOR()
-  for(size_t k = 0; k < width * height; k++)
+  for(int k = 0; k < (int)(width * height); k++)
   {
     const float weighth = fmaxf(blurred_manifold_higher[k * 4 + 3], 1E-2f);
     const float weightl = fmaxf(blurred_manifold_lower[k * 4 + 3], 1E-2f);
@@ -273,7 +273,7 @@ static void get_manifolds(const float* const restrict in, const size_t width, co
   // lower manifold is the blur of all pixels that are below average
   // we use the guide channel to categorize the pixels as above or below average
   DT_OMP_FOR()
-  for(size_t k = 0; k < width * height; k++)
+  for(int k = 0; k < (int)(width * height); k++)
   {
     const float pixelg = fmaxf(in[k * 4 + guide], 1E-6f);
     const float avg = blurred_in[k * 4 + guide];
@@ -338,7 +338,7 @@ static void get_manifolds(const float* const restrict in, const size_t width, co
     // improve result especially on very degraded images
     // we use a blur of normal size for this step
     DT_OMP_FOR()
-    for(size_t k = 0; k < width * height; k++)
+    for(int k = 0; k < (int)(width * height); k++)
     {
       // in order to refine the manifolds, we will compute weights
       // for which all channels will have a contribution.
@@ -480,7 +480,7 @@ static void get_manifolds(const float* const restrict in, const size_t width, co
 
   // store all manifolds in the same structure to make upscaling faster
   DT_OMP_FOR_SIMD(aligned(manifolds, blurred_manifold_lower, blurred_manifold_higher:64))
-  for(size_t k = 0; k < width * height; k++)
+  for(int k = 0; k < (int)(width * height); k++)
   {
     for(size_t c = 0; c < 3; c++)
     {
@@ -503,7 +503,7 @@ static void apply_correction(const float* const restrict in,
 
 {
   DT_OMP_FOR()
-  for(size_t k = 0; k < width * height; k++)
+  for(int k = 0; k < (int)(width * height); k++)
   {
     const float high_guide = fmaxf(manifolds[k * 6 + guide], 1E-6f);
     const float low_guide = fmaxf(manifolds[k * 6 + 3 + guide], 1E-6f);
@@ -574,7 +574,7 @@ static void reduce_artifacts(const float* const restrict in,
   // it allows to blur all channels in one 4-channel gaussian blur instead of 2
   float *const restrict in_out = dt_alloc_align_float(width * height * 4);
   DT_OMP_FOR()
-  for(size_t k = 0; k < width * height; k++)
+  for(int k = 0; k < (int)(width * height); k++)
   {
     for(size_t kc = 0; kc <= 1; kc++)
     {
@@ -603,7 +603,7 @@ static void reduce_artifacts(const float* const restrict in,
   // we use the same weight for all channels, as using different weights
   // introduces artifacts in practice.
   DT_OMP_FOR()
-  for(size_t k = 0; k < width * height; k++)
+  for(int k = 0; k < (int)(width * height); k++)
   {
     float w = 1.0f;
     for(size_t kc = 0; kc <= 1; kc++)

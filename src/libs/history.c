@@ -819,8 +819,8 @@ static gchar *_lib_history_change_text(dt_introspection_field_t *field,
       return CHANGE_TEXT_BAUHAUS(%hu, unsigned short int);
     break;
   case DT_INTROSPECTION_TYPE_INT8:
-    if(*(uint8_t*)o != *(uint8_t*)p)
-      return CHANGE_TEXT_BAUHAUS(%d, uint8_t);
+    if(*(int8_t*)o != *(int8_t*)p)
+      return CHANGE_TEXT_BAUHAUS(%d, int8_t);
     break;
   case DT_INTROSPECTION_TYPE_CHAR:
     if(*(char*)o != *(char*)p)

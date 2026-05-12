@@ -17,6 +17,10 @@
 */
 
 #pragma once
+
+#include <stddef.h>
+#include <string.h>
+
 #include "develop/imageop.h" // for dt_iop_roi_t
 
 G_BEGIN_DECLS
@@ -66,9 +70,12 @@ static inline void dt_simd_memcpy(const float *const __restrict__ in,
 {
   // Perform a parallel vectorized memcpy on 64-bits aligned
   // contiguous buffers. This is several times faster than the original memcpy
+  if(num_elem == 0) return;
+
+  const ptrdiff_t count = (ptrdiff_t)num_elem;
 
   DT_OMP_FOR_SIMD(aligned(in, out:64))
-  for(size_t k = 0; k < num_elem; k++)
+  for(ptrdiff_t k = 0; k < count; k++)
     out[k] = in[k];
 }
 

@@ -1420,10 +1420,10 @@ static gchar *get_query_string(const dt_collection_properties_t property, const 
         // test the "mask" case (used by filters)
         if(g_str_has_prefix(text, "0x"))
         {
-          const int val = strtoll(&escaped_text[2], NULL, 16);
-          const int colors_set = val & 0xFFF;
-          const int colors_unset = (val & 0xFFF000) >> 12;
-          const gboolean op = val & 0x80000000;
+          const uint32_t val = (uint32_t)strtoull(&escaped_text[2], NULL, 16);
+          const int colors_set = (int)(val & 0xFFFu);
+          const int colors_unset = (int)((val & 0xFFF000u) >> 12);
+          const gboolean op = (val & 0x80000000u) != 0;
           if(op) // AND
           {
             if(colors_set)
@@ -2667,7 +2667,7 @@ void dt_collection_update_query(const dt_collection_t *collection,
   /* remove film id from default filter */
   dt_collection_set_filter_flags
     (collection,
-     (dt_collection_get_filter_flags(collection) & ~COLLECTION_FILTER_FILM_ID));
+     (dt_collection_get_filter_flags(collection) & ~(uint32_t)COLLECTION_FILTER_FILM_ID));
 
   /* update query and at last the visual */
   //if(collection->clone) //TODO: check whether we need an

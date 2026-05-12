@@ -488,7 +488,7 @@ void commit_params(dt_iop_module_t *self,
     const float contrastscale = copysign(sqrtf(1.0f + contrastm1sq), d->contrast);
     float *const ctable = d->ctable;
     DT_OMP_FOR()
-    for(size_t k = 0; k < 0x10000; k++)
+    for(int k = 0; k < 0x10000; k++)
     {
       const float kx2m1 = 2.0f * (float)k / 0x10000 - 1.0f;
       ctable[k] = 50.0f * (contrastscale * kx2m1 / sqrtf(1.0f + contrastm1sq * kx2m1 * kx2m1) + 1.0f);
@@ -509,7 +509,7 @@ void commit_params(dt_iop_module_t *self,
 
   float *const ltable = d->ltable;
   DT_OMP_FOR()
-  for(size_t k = 0; k < 0x10000; k++)
+  for(int k = 0; k < 0x10000; k++)
   {
     ltable[k] = 100.0f * powf((float)k / 0x10000, gamma);
   }

@@ -353,8 +353,8 @@ void dt_gaussian_blur(dt_gaussian_t *g, const float *const in, float *const out)
 void dt_gaussian_blur_4c(dt_gaussian_t *g, const float *const in, float *const out)
 {
   assert(g->channels == 4);
-  const size_t width = g->width;
-  const size_t height = g->height;
+  const int width = (int)g->width;
+  const int height = (int)g->height;
 
   float a0, a1, a2, a3, b1, b2, coefp, coefn;
 
@@ -368,7 +368,7 @@ void dt_gaussian_blur_4c(dt_gaussian_t *g, const float *const in, float *const o
 
 // vertical blur column by column
   DT_OMP_FOR()
-  for(size_t i = 0; i < width; i++)
+  for(int i = 0; i < width; i++)
   {
     // forward filter
     dt_aligned_pixel_t xp;
@@ -384,9 +384,9 @@ void dt_gaussian_blur_4c(dt_gaussian_t *g, const float *const in, float *const o
     dt_aligned_pixel_t xc;
     dt_aligned_pixel_t xn;
     dt_aligned_pixel_t xa;
-    for(size_t j = 0; j < height; j++)
+    for(int j = 0; j < height; j++)
     {
-      size_t offset = 4 * (j * width + i);
+      size_t offset = 4 * ((size_t)j * width + i);
 
       dt_aligned_pixel_t yc;
       for_four_channels(k)
@@ -412,9 +412,9 @@ void dt_gaussian_blur_4c(dt_gaussian_t *g, const float *const in, float *const o
       ya[k] = yn[k];
     }
 
-    for(size_t j = height; j > 0; j--)
+    for(int j = height; j > 0; j--)
     {
-      size_t offset = 4 * ((j-1) * width + i);
+      size_t offset = 4 * ((size_t)(j - 1) * width + i);
 
       dt_aligned_pixel_t yc;
       for_four_channels(k)
@@ -434,7 +434,7 @@ void dt_gaussian_blur_4c(dt_gaussian_t *g, const float *const in, float *const o
 
 // horizontal blur line by line
   DT_OMP_FOR()
-  for(size_t j = 0; j < height; j++)
+  for(int j = 0; j < height; j++)
   {
     // forward filter
     dt_aligned_pixel_t xp;
@@ -448,9 +448,9 @@ void dt_gaussian_blur_4c(dt_gaussian_t *g, const float *const in, float *const o
       yp[k] = yb[k];
     }
 
-    for(size_t i = 0; i < width; i++)
+    for(int i = 0; i < width; i++)
     {
-      size_t offset = 4 * (j * width + i);
+      size_t offset = 4 * ((size_t)j * width + i);
       dt_aligned_pixel_t yc;
 
       for_four_channels(k)
@@ -481,7 +481,7 @@ void dt_gaussian_blur_4c(dt_gaussian_t *g, const float *const in, float *const o
 
     for(int i = width - 1; i > -1; i--)
     {
-      size_t offset = 4 * (j * width + i);
+      size_t offset = 4 * ((size_t)j * width + i);
 
       dt_aligned_pixel_t yc;
       for_four_channels(k)

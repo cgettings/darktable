@@ -1009,7 +1009,8 @@ void dt_mipmap_cache_get_with_caller(dt_mipmap_buffer_t *buf,
         _init_8((uint8_t *)(dsc + 1), &dsc->width, &dsc->height, &dsc->iscale, &buf->color_space, imgid, mip);
       }
       dsc->color_space = buf->color_space;
-      dsc->flags &= ~DT_MIPMAP_BUFFER_DSC_FLAG_GENERATE;
+      dsc->flags = (dt_mipmap_buffer_dsc_flags)((uint32_t)dsc->flags
+                                                & ~(uint32_t)DT_MIPMAP_BUFFER_DSC_FLAG_GENERATE);
     }
 
     // image cache is leaving the write lock in place in case the image has been newly allocated.

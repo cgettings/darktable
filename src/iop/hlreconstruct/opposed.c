@@ -63,19 +63,21 @@ static inline size_t _raw_to_cmap(const size_t width, const size_t row, const si
 
 static inline char _mask_dilated(const char *in, const size_t w1)
 {
+  const int w = (int)w1;
+
   if(in[0])
     return 1;
 
-  if(in[-w1-1] | in[-w1] | in[-w1+1] | in[-1] | in[1] | in[w1-1] | in[w1] | in[w1+1])
+  if(in[-w-1] | in[-w] | in[-w+1] | in[-1] | in[1] | in[w-1] | in[w] | in[w+1])
     return 1;
 
-  const size_t w2 = 2*w1;
-  const size_t w3 = 3*w1;
+  const int w2 = 2 * w;
+  const int w3 = 3 * w;
   return (in[-w3-2] | in[-w3-1] | in[-w3]   | in[-w3+1] | in[-w3+2] |
           in[-w2-3] | in[-w2-2] | in[-w2-1] | in[-w2]   | in[-w2+1] | in[-w2+2] | in[-w2+3] |
-          in[-w1-3] | in[-w1-2] | in[-w1+2] | in[-w1+3] |
+          in[-w-3]  | in[-w-2]  | in[-w+2]  | in[-w+3]  |
           in[-3]    | in[-2]    | in[2]     | in[3]     |
-          in[w1-3]  | in[w1-2]  | in[w1+2]  | in[w1+3]  |
+          in[w-3]   | in[w-2]   | in[w+2]   | in[w+3]   |
           in[w2-3]  | in[w2-2]  | in[w2-1]  | in[w2]    | in[w2+1]  | in[w2+2]  | in[w2+3] |
           in[w3-2]  | in[w3-1]  | in[w3]    | in[w3+1]  | in[w3+2]) ? 1 : 0;
 }
@@ -273,12 +275,12 @@ static float *_process_opposed(dt_iop_module_t *self,
         for(int mcol = 1; mcol < mwidth-1; mcol++)
         {
           char mbuff[3] = { 0, 0, 0 };
-          const size_t grp = 3 * (mrow * roi_in->width + mcol);
+          const int grp = 3 * (mrow * roi_in->width + mcol);
           for(int y = -1; y < 2; y++)
           {
             for(int x = -1; x < 2; x++)
             {
-              const size_t idx = grp + y * roi_in->width + x;
+              const int idx = grp + y * roi_in->width + x;
               const int color = (filters == 9u) ? FCxtrans(mrow+y, mcol+x, roi_in, xtrans) : FC(mrow+y, mcol+x, filters);
               const gboolean clipped = input[idx] >= clips[color];
               mbuff[color] += (clipped) ? 1 : 0;
@@ -360,11 +362,11 @@ static float *_process_opposed(dt_iop_module_t *self,
   if(tmpout)
   {
     DT_OMP_FOR(collapse(2))
-    for(size_t row = 0; row < roi_in->height; row++)
+    for(int row = 0; row < roi_in->height; row++)
     {
-      for(size_t col = 0; col < roi_in->width; col++)
+      for(int col = 0; col < roi_in->width; col++)
       {
-        const size_t idx = row * roi_in->width + col;
+        const size_t idx = (size_t)row * roi_in->width + col;
         const int color = (filters == 9u) ? FCxtrans(row, col, roi_in, xtrans) : FC(row, col, filters);
         const float inval = MAX(0.0f, input[idx]);
         if(inval >= clips[color])
@@ -379,17 +381,18 @@ static float *_process_opposed(dt_iop_module_t *self,
   }
 
   DT_OMP_FOR(collapse(2))
-  for(size_t row = 0; row < roi_out->height; row++)
+  for(int row = 0; row < roi_out->height; row++)
   {
-    for(size_t col = 0; col < roi_out->width; col++)
+    for(int col = 0; col < roi_out->width; col++)
     {
-      const size_t odx = row * roi_out->width + col;
-      const size_t irow = row + roi_out->y;
-      const size_t icol = col + roi_out->x;
-      const size_t ix = irow * roi_in->width + icol;
+      const size_t odx = (size_t)row * roi_out->width + col;
+      const int irow = row + roi_out->y;
+      const int icol = col + roi_out->x;
       float oval = 0.0f;
-      if((irow < roi_in->height) && (icol < roi_in->width))
+      if((irow >= 0) && (irow < roi_in->height)
+         && (icol >= 0) && (icol < roi_in->width))
       {
+        const size_t ix = (size_t)irow * roi_in->width + icol;
         if(tmpout)
           oval = tmpout[ix];
         else

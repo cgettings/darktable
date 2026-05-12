@@ -101,9 +101,8 @@ void dt_dev_init(dt_develop_t *dev,
     dev->histogram_pre_tonecurve = (uint32_t *)calloc(4 * 256, sizeof(uint32_t));
     dev->histogram_pre_levels = (uint32_t *)calloc(4 * 256, sizeof(uint32_t));
 
-    // FIXME: these are uint32_t, setting to -1 is confusing
-    dev->histogram_pre_tonecurve_max = -1;
-    dev->histogram_pre_levels_max = -1;
+    dev->histogram_pre_tonecurve_max = UINT32_MAX;
+    dev->histogram_pre_levels_max = UINT32_MAX;
     dev->darkroom_mouse_in_center_area = FALSE;
     dev->darkroom_skip_mouse_events = FALSE;
 
@@ -857,7 +856,9 @@ static void _dev_add_history_item_ext(dt_develop_t *dev,
 
     //check if an earlier instance of the module exists
     gboolean earlier_entry = FALSE;
-    GList *prior_history = g_list_nth(dev->history, dev->history_end - 1);
+    GList *prior_history = dev->history_end > 0
+      ? g_list_nth(dev->history, dev->history_end - 1)
+      : NULL;
     while(prior_history)
     {
       dt_dev_history_item_t *prior_hist = prior_history->data;
@@ -885,7 +886,9 @@ static void _dev_add_history_item_ext(dt_develop_t *dev,
 
   dev->history_end += kept_module;
 
-  history = g_list_nth(dev->history, dev->history_end - 1);
+  history = dev->history_end > 0
+    ? g_list_nth(dev->history, dev->history_end - 1)
+    : NULL;
   dt_dev_history_item_t *hist = history ? (dt_dev_history_item_t *)(history->data) : 0;
 
   // if module should be enabled, do it now

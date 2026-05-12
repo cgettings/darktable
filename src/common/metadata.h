@@ -66,7 +66,7 @@ dt_metadata_t *dt_metadata_get_metadata_by_keyid(const uint32_t keyid);
 dt_metadata_t *dt_metadata_get_metadata_by_tagname(const char *tagname);
 
 /** return the keyid of the metadata key */
-uint32_t dt_metadata_get_keyid(const char* key);
+int dt_metadata_get_keyid(const char* key);
 
 /** return the key of the metadata keyid */
 const char *dt_metadata_get_key(const uint32_t keyid);

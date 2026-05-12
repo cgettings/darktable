@@ -1755,7 +1755,8 @@ void commit_params(dt_iop_module_t *self,
   }
   else
   {
-    piece->request_histogram &= ~DT_REQUEST_ON;
+    piece->request_histogram = (dt_dev_request_flags_t)((uint32_t)piece->request_histogram
+                                                        & ~(uint32_t)DT_REQUEST_ON);
   }
 
   for(int ch = 0; ch < DT_IOP_RGBCURVE_MAX_CHANNELS; ch++)
