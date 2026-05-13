@@ -27,3 +27,13 @@ CMakeLists.txt.user
 workspace/
 cmake-build-debug/
 .idea/
+
+logs/hudson-sanitize-validation-debug.log
+logs/hudson-sanitize-validation-stack.log
+logs/hudson-sanitize-validation.log
+logs/run-hudson-gdb-loop.ps1
+logs/singlecheck-sanitize-retry.log
+logs/singlecheck-sanitize.log
+logs/hudson-gdb-loop/run-0001.log
+
+builds.sh
